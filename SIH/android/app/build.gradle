@@ -1,0 +1,46 @@
+// Top-level build file for the project
+
+buildscript {
+    ext.kotlin_version = '1.7.10'  // Updated Kotlin version
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.2.1'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+// Force all subprojects (including ar_flutter_plugin) to use the same Kotlin version
+subprojects { subproject ->
+    subproject.plugins.withId('kotlin') {
+        subproject.extensions.findByType(org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension)?.apply {
+            this.apiVersion = "1.7"
+            this.languageVersion = "1.7"
+        }
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
